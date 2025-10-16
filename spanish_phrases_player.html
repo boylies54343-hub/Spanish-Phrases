@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Frases en español — presente (Spanish 1)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:24px;max-width:900px}
+    h1{font-size:1.6rem;margin-bottom:0.2rem}
+    p.lead{margin-top:0;font-size:0.95rem;color:#333}
+    .controls{display:flex;gap:8px;align-items:center;margin:12px 0 18px 0}
+    .phrase{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;background:#f7f7f7;margin-bottom:8px}
+    .phrase p{margin:0;font-size:1rem}
+    button.play{padding:6px 10px;border-radius:6px;border:0;background:#0366d6;color:white;cursor:pointer}
+    small{color:#555}
+    footer{margin-top:20px;font-size:0.9rem;color:#555}
+    .note{background:#fffbe6;border:1px solid #ffecb3;padding:10px;border-radius:8px;margin-bottom:12px}
+    label{font-weight:600}
+  </style>
+</head>
+<body>
+  <h1>Frases en español — presente</h1>
+  <p class="lead">20 frases para práctica auditiva en nivel Español 1. Selecciona la variante (voz) y presiona ▶️ para escuchar.</p>
+
+  <div class="note">
+    <strong>Cómo funciona:</strong> Esta página usa la API de <em>SpeechSynthesis</em> (voz del navegador). Si tu navegador tiene voces en español (por ejemplo, es-MX o es-CO) las utilizará. Si no, usará la mejor voz en español disponible. Recomendado: usar Chrome o Edge para mejores voces.
+  </div>
+
+  <div class="controls">
+    <label for="voiceSelect">Elegir variante de voz:</label>
+    <select id="voiceSelect" style="margin-left:8px;padding:6px;border-radius:6px">
+      <option value="auto">Automática (mejor voz en español)</option>
+      <option value="es-MX">Español (México) — es-MX</option>
+      <option value="es-CO">Español (Colombia) — es-CO</option>
+      <option value="es-419">Español (Latinoamérica) — es-419</option>
+      <option value="es-ES">Español (España) — es-ES</option>
+    </select>
+    <button id="loadVoices" style="margin-left:12px;padding:6px 10px;border-radius:6px">Cargar voces</button>
+    <small style="margin-left:8px">Voices may take a moment to load.</small>
+  </div>
+
+  <div id="phrases"></div>
+
+  <footer>
+    <p>Consejo: Si la voz suena robótica en tu navegador, prueba <em>Chrome</em> o <em>Edge</em>. Para usar offline o en clase sin internet, descarga este archivo HTML y ábrelo en Chrome.</p>
+    <p>Para alojarlo (compartir con estudiantes) sube este archivo a GitHub Pages o Netlify. Instrucciones rápidas abajo.</p>
+    <h4>Subida rápida a GitHub Pages</h4>
+    <ol>
+      <li>Crea un repositorio nuevo en GitHub, sube este archivo como <code>index.html</code>, y en <em>Settings → Pages</em> activa GitHub Pages desde la rama <code>main</code>.</li>
+      <li>GitHub te dará un enlace <code>https://yourusername.github.io/yourrepo/</code> que puedes compartir.</li>
+    </ol>
+  </footer>
+
+<script>
+const phrases = [
+"Primero, me despierto a las seis de la mañana.",
+"Luego, me cepillo los dientes en el baño.",
+"Después, me visto y preparo mi mochila.",
+"Desayuno con mi familia en la cocina.",
+"Camino a la parada del autobús escolar.",
+"Llego a la escuela a las siete y media.",
+"En la escuela, hablo con mis amigos y estudio en mis clases.",
+"Escucho al maestro y participo en la clase.",
+"Trabajo en mis tareas en grupo y en solitario.",
+"Como en la cafetería con mis compañeros.",
+"Regreso a mi casa a las tres de la tarde.",
+"Hago mi tarea antes de cenar.",
+"Ceno con mi familia y hablamos del día.",
+"Veo la televisión por un rato para descansar.",
+"Juego con mi hermano o mi hermana en el patio.",
+"Leo un libro o repaso mis notas para la escuela.",
+"Escucho música mientras hago mi tarea.",
+"Hablo por teléfono con mi abuela los fines de semana.",
+"Me ducho y me preparo para dormir.",
+"Finalmente, me acuesto y duermo a las diez de la noche."
+];
+
+function createList() {
+  const container = document.getElementById('phrases');
+  container.innerHTML = '';
+  phrases.forEach((txt, i) => {
+    const div = document.createElement('div');
+    div.className = 'phrase';
+    const p = document.createElement('p');
+    p.textContent = (i+1) + '. ' + txt;
+    const btn = document.createElement('button');
+    btn.className = 'play';
+    btn.textContent = '▶️ Escuchar';
+    btn.onclick = () => speakPhrase(txt);
+    div.appendChild(p);
+    div.appendChild(btn);
+    container.appendChild(div);
+  });
+}
+
+function speakPhrase(text) {
+  if (!window.speechSynthesis) {
+    alert('Lo siento — tu navegador no soporta SpeechSynthesis.');
+    return;
+  }
+  // cancel any current utterances
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const selected = document.getElementById('voiceSelect').value;
+  u.lang = selected === 'auto' ? 'es-419' : selected;
+  // attempt to select a matching voice if available
+  const voices = window.speechSynthesis.getVoices();
+  if (voices && voices.length) {
+    let match = null;
+    if (selected !== 'auto') {
+      match = voices.find(v => v.lang.toLowerCase().includes(selected.toLowerCase()));
+    } else {
+      // prefer es-MX or es-CO then any es
+      match = voices.find(v => v.lang.toLowerCase().includes('es-mx')) ||
+              voices.find(v => v.lang.toLowerCase().includes('es-co')) ||
+              voices.find(v => v.lang.toLowerCase().startsWith('es'));
+    }
+    if (match) {
+      u.voice = match;
+    }
+  }
+  u.rate = 0.95; // slightly slower for learners
+  window.speechSynthesis.speak(u);
+}
+
+// Voice loading helper
+document.getElementById('loadVoices').addEventListener('click', () => {
+  // Some browsers load voices asynchronously
+  window.speechSynthesis.getVoices(); // trigger
+  setTimeout(() => {
+    const voices = window.speechSynthesis.getVoices();
+    const sel = document.getElementById('voiceSelect');
+    // annotate available voices
+    for (let i=0;i<sel.options.length;i++) {
+      const val = sel.options[i].value;
+      if (val === 'auto') continue;
+      const found = voices.find(v=>v.lang.toLowerCase().includes(val.toLowerCase()));
+      sel.options[i].text = sel.options[i].text.split(' — ')[0] + (found ? ' — disponible' : ' — no disponible');
+    }
+    alert('Voces cargadas (si su navegador las soporta). Si no ve disponibilidad, pruebe Chrome o Edge.');
+  }, 250);
+});
+
+// populate list on load
+createList();
+
+// Preload voices on page show
+if (typeof speechSynthesis !== 'undefined') {
+  // some browsers require a user interaction before voices load
+  window.speechSynthesis.onvoiceschanged = function() { /* noop */ };
+}
+</script>
+</body>
+</html>
